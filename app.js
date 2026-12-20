@@ -5,26 +5,34 @@
 
   let mode = 'box';
   let buckets = Number(localStorage.getItem('ir_buckets') || 0);
-  document.getElementById('buckets').textContent = buckets;
+  const setBuckets = (n) => {
+    buckets = n;
+    localStorage.setItem('ir_buckets', String(n));
+    document.getElementById('buckets').textContent = n;
+    document.getElementById('statBuckets').textContent = n;
+  };
+  setBuckets(buckets);
 
   const nameInput = document.getElementById('name');
-  nameInput.addEventListener('input', () => {
+  const syncAvatar = () => {
     document.getElementById('avatar').textContent = (nameInput.value || 'R').slice(0, 1).toUpperCase();
-  });
-  document.getElementById('avatar').textContent = (nameInput.value || 'R').slice(0, 1).toUpperCase();
+  };
+  nameInput.addEventListener('input', syncAvatar);
+  syncAvatar();
 
+  const modeLabelStat = document.getElementById('statMode');
   document.querySelectorAll('.mode').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.mode').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
       mode = btn.dataset.mode;
+      modeLabelStat.textContent = btn.textContent.replace(/[^A-Za-zÄÖÜäöüß]+/g, '').slice(0, 8) || mode;
     });
   });
 
   const client = new CrossPlayClient();
   const status = document.getElementById('status');
   const connInfo = document.getElementById('connInfo');
-
   client.onStatus = (s, detail) => {
     if (s === 'open') {
       status.textContent = 'Online';
@@ -38,10 +46,8 @@
       status.textContent = 'Lokal';
     }
   };
-
   document.getElementById('btnConnect').addEventListener('click', () => {
-    const url = document.getElementById('server').value.trim();
-    client.connect(url);
+    client.connect(document.getElementById('server').value.trim());
     connInfo.textContent = 'verbindet…';
   });
 
@@ -64,12 +70,9 @@
     gameSec.classList.add('hidden');
     home.classList.remove('hidden');
   }
-
   game.onEnd = () => {
-    buckets += 5;
-    localStorage.setItem('ir_buckets', String(buckets));
-    document.getElementById('buckets').textContent = buckets;
-    setTimeout(showHome, 600);
+    setBuckets(buckets + 5);
+    setTimeout(showHome, 500);
   };
 
   document.getElementById('btnPlay').addEventListener('click', showGame);
@@ -79,7 +82,6 @@
     if (client.connected) client.input(game.turn, game.throttle, mode === 'box' ? 'shove' : 'fire');
   });
 
-  // joystick
   const stick = document.getElementById('stick');
   const knob = document.getElementById('knob');
   let dragging = false;
@@ -109,6 +111,5 @@
   });
   stick.addEventListener('pointerup', () => { dragging = false; resetKnob(); });
   stick.addEventListener('pointercancel', () => { dragging = false; resetKnob(); });
-
   window.addEventListener('resize', () => game.resize());
 })();

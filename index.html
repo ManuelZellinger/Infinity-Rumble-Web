@@ -8,23 +8,41 @@
 </head>
 <body>
   <div id="app">
-    <header class="glass bar">
-      <div class="brand">INFINITY RUMBLE <span class="muted">Web</span></div>
-      <div id="status" class="pill">Lokal</div>
-    </header>
-
-    <section id="home" class="panel">
-      <div class="glass card profile">
-        <div class="avatar" id="avatar">R</div>
-        <div>
-          <input id="name" class="input" value="WebPlayer" maxlength="20" />
-          <div class="muted small">ID <span id="pid"></span></div>
+    <section id="home" class="hub">
+      <div class="glass topbar">
+        <div class="who">
+          <div class="avatar" id="avatar">R</div>
+          <div>
+            <input id="name" class="name-input" value="WebPlayer" maxlength="20" />
+            <div class="muted small">ID <span id="pid"></span></div>
+          </div>
         </div>
-        <div class="buckets"><span class="icon">🪣</span> <span id="buckets">0</span></div>
+        <div class="buckets glass-mini"><span>🪣</span> <span id="buckets">0</span></div>
+        <span id="status" class="pill">Lokal</span>
       </div>
 
+      <button id="btnPlay" class="hero">
+        <div class="hero-kicker">INFINITY RUMBLE</div>
+        <div class="hero-title">Bereit für die Arena?</div>
+        <div class="hero-cta">▶ Jetzt spielen</div>
+      </button>
+
+      <div class="section-label">Modi</div>
+      <div class="modes">
+        <button class="mode active" data-mode="box"><span>🥊</span>Box</button>
+        <button class="mode" data-mode="block"><span>🎯</span>Schießen</button>
+        <button class="mode" data-mode="colorFight"><span>🎨</span>Farbe</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat glass"><div class="stat-v" id="statBuckets">0</div><div class="muted small">Kübel</div></div>
+        <div class="stat glass"><div class="stat-v">Web</div><div class="muted small">Client</div></div>
+        <div class="stat glass"><div class="stat-v" id="statMode">Box</div><div class="muted small">Modus</div></div>
+      </div>
+
+      <div class="section-label">Cross-Play</div>
       <div class="glass card">
-        <label class="muted small">Cross-Play Server</label>
+        <label class="muted small">Server (iOS · Android · Windows · Web)</label>
         <input id="server" class="input" value="ws://127.0.0.1:8765" />
         <div class="row">
           <button id="btnConnect" class="btn">Verbinden</button>
@@ -32,15 +50,7 @@
         </div>
       </div>
 
-      <div class="glass card">
-        <div class="muted small">Modus</div>
-        <div class="modes">
-          <button class="mode active" data-mode="box">Box</button>
-          <button class="mode" data-mode="block">Schießen</button>
-          <button class="mode" data-mode="colorFight">Farbkampf</button>
-        </div>
-        <button id="btnPlay" class="btn primary">Spielen</button>
-      </div>
+      <p class="tip muted small">Offline = Bots · Online = gemeinsame Arena</p>
     </section>
 
     <section id="game" class="hidden">
