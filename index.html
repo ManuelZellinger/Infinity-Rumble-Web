@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Infinity Rumble Web</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="glass bar">
+      <div class="brand">INFINITY RUMBLE <span class="muted">Web</span></div>
+      <div id="status" class="pill">Lokal</div>
+    </header>
+
+    <section id="home" class="panel">
+      <div class="glass card profile">
+        <div class="avatar" id="avatar">R</div>
+        <div>
+          <input id="name" class="input" value="WebPlayer" maxlength="20" />
+          <div class="muted small">ID <span id="pid"></span></div>
+        </div>
+        <div class="buckets"><span class="icon">🪣</span> <span id="buckets">0</span></div>
+      </div>
+
+      <div class="glass card">
+        <label class="muted small">Cross-Play Server</label>
+        <input id="server" class="input" value="ws://127.0.0.1:8765" />
+        <div class="row">
+          <button id="btnConnect" class="btn">Verbinden</button>
+          <span id="connInfo" class="muted small"></span>
+        </div>
+      </div>
+
+      <div class="glass card">
+        <div class="muted small">Modus</div>
+        <div class="modes">
+          <button class="mode active" data-mode="box">Box</button>
+          <button class="mode" data-mode="block">Schießen</button>
+          <button class="mode" data-mode="colorFight">Farbkampf</button>
+        </div>
+        <button id="btnPlay" class="btn primary">Spielen</button>
+      </div>
+    </section>
+
+    <section id="game" class="hidden">
+      <canvas id="arena"></canvas>
+      <div class="hud glass">
+        <button id="btnExit" class="btn small">✕</button>
+        <span id="modeLabel">Box</span>
+      </div>
+      <div class="controls">
+        <div id="stick" class="stick glass"><div id="knob" class="knob"></div></div>
+        <button id="btnAction" class="action">🔥</button>
+      </div>
+    </section>
+  </div>
+  <script src="crossplay.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

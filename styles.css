@@ -1,0 +1,83 @@
+:root {
+  --bg: #03040a;
+  --cyan: #3de0ff;
+  --purple: #b026ff;
+  --text: #f2f6ff;
+  --muted: #8b93a7;
+  --glass: rgba(18, 24, 40, 0.55);
+  --stroke: rgba(120, 220, 255, 0.35);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+  font-family: ui-rounded, system-ui, -apple-system, Segoe UI, sans-serif; }
+#app { min-height: 100%; display: flex; flex-direction: column; }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border: 1px solid var(--stroke);
+  border-radius: 18px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+.bar {
+  margin: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  border-radius: 16px;
+}
+.brand { font-weight: 800; letter-spacing: 0.04em; background: linear-gradient(90deg, var(--cyan), var(--purple));
+  -webkit-background-clip: text; color: transparent; }
+.pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.08); }
+
+.panel { padding: 0 12px 24px; display: flex; flex-direction: column; gap: 12px; max-width: 520px; margin: 0 auto; width: 100%; }
+.card { padding: 14px; }
+.profile { display: flex; gap: 12px; align-items: center; }
+.avatar {
+  width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 800;
+  background: linear-gradient(135deg, var(--cyan), var(--purple));
+}
+.buckets { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.input {
+  width: 100%; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.12);
+  color: var(--text); border-radius: 12px; padding: 10px 12px; margin-top: 6px;
+}
+.row { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.btn {
+  border: 0; border-radius: 14px; padding: 12px 16px; color: var(--text); cursor: pointer;
+  background: rgba(255,255,255,.08); font-weight: 600;
+}
+.btn.primary {
+  width: 100%; margin-top: 12px; padding: 14px;
+  background: linear-gradient(90deg, var(--cyan), var(--purple)); color: #041018; font-weight: 800;
+  box-shadow: 0 8px 24px rgba(61,224,255,.25);
+}
+.btn.small { padding: 8px 12px; border-radius: 12px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 10px 0; }
+.mode {
+  border: 1px solid transparent; background: rgba(0,0,0,.25); color: var(--text);
+  border-radius: 12px; padding: 12px 8px; cursor: pointer; font-weight: 600;
+}
+.mode.active { border-color: var(--cyan); box-shadow: 0 0 0 1px rgba(61,224,255,.3); }
+
+#game { position: relative; flex: 1; min-height: 0; }
+#arena { width: 100%; height: 100%; display: block; touch-action: none; background: #050712; }
+.hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 10px; align-items: center; padding: 8px 12px; }
+.controls {
+  position: absolute; left: 0; right: 0; bottom: 18px; padding: 0 20px;
+  display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none;
+}
+.stick {
+  width: 110px; height: 110px; border-radius: 50%; position: relative; pointer-events: auto;
+}
+.knob {
+  width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.85);
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+}
+.action {
+  pointer-events: auto; width: 72px; height: 72px; border-radius: 50%; border: 0;
+  background: radial-gradient(circle at 30% 30%, #ff8a8a, #e11); color: white; font-size: 24px;
+  box-shadow: 0 0 24px rgba(255,40,40,.45);
+}
