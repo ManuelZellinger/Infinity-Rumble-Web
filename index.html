@@ -8,34 +8,40 @@
 </head>
 <body>
   <div id="home" class="screen">
-    <div class="bg"></div>
     <header class="glass hero">
       <h1>Infinity Rumble</h1>
-      <p class="sub">Neon Arena · Web</p>
+      <p class="sub">Neon Arena · Liquid Glass · Web</p>
     </header>
+
     <div class="glass panel">
-      <label>Name <input id="name" type="text" maxlength="16" value="WebPlayer" /></label>
-      <label>Server <input id="server" type="text" value="ws://127.0.0.1:8765" /></label>
-      <button id="btnConnect" class="btn">Cross-Play verbinden</button>
+      <label>Name
+        <input id="name" type="text" maxlength="16" value="WebPlayer" autocomplete="off" />
+      </label>
+      <label>Server
+        <input id="server" type="text" value="ws://127.0.0.1:8765" />
+      </label>
+      <button type="button" id="btnConnect" class="btn">Cross-Play verbinden</button>
       <p id="connInfo" class="muted">offline</p>
     </div>
+
     <div class="modes">
-      <button class="btn mode" data-mode="box">Box</button>
-      <button class="btn mode" data-mode="block">Schießen</button>
-      <button class="btn mode" data-mode="colorFight">Farbe</button>
+      <button type="button" class="mode active" data-mode="box">Box</button>
+      <button type="button" class="mode" data-mode="block">Schießen</button>
+      <button type="button" class="mode" data-mode="colorFight">Farbe</button>
     </div>
-    <button id="btnPlay" class="btn primary">Spielen</button>
-    <p id="status" class="muted">Lokal</p>
+
+    <button type="button" id="btnPlay" class="btn primary">Spielen</button>
+    <p id="status">Lokal</p>
   </div>
 
   <div id="game" class="screen hidden">
     <canvas id="arena"></canvas>
     <div id="hud" class="glass">
       <span id="modeLabel">Box</span>
-      <button id="btnExit" class="btn small">Ende</button>
+      <button type="button" id="btnExit" class="btn small">Ende</button>
     </div>
     <div id="stick"><div id="knob"></div></div>
-    <button id="btnAction" class="btn action">⚡</button>
+    <button type="button" id="btnAction" class="btn action">⚡</button>
   </div>
 
   <script src="spatial-audio.js"></script>
