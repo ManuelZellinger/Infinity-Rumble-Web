@@ -1,38 +1,68 @@
+/* global ArenaGame, CrossPlayClient, SpatialAudio */
 (function () {
-  const pid = localStorage.getItem('ir_pid') || Math.random().toString(36).slice(2, 10).toUpperCase();
-  localStorage.setItem('ir_pid', pid);
-  document.getElementById('pid').textContent = pid;
+  const home = document.getElementById('home');
+  const gameEl = document.getElementById('game');
+  const canvas = document.getElementById('arena');
+  const nameInput = document.getElementById('name');
+  const modeLabel = document.getElementById('modeLabel');
+  const status = document.getElementById('status');
+  const connInfo = document.getElementById('connInfo');
 
   let mode = 'box';
-  let buckets = Number(localStorage.getItem('ir_buckets') || 0);
-  const setBuckets = (n) => {
-    buckets = n;
-    localStorage.setItem('ir_buckets', String(n));
-    document.getElementById('buckets').textContent = n;
-    document.getElementById('statBuckets').textContent = n;
-  };
-  setBuckets(buckets);
+  const pid = 'web-' + Math.random().toString(36).slice(2, 10);
+  const buckets = 0;
 
-  const nameInput = document.getElementById('name');
-  const syncAvatar = () => {
-    document.getElementById('avatar').textContent = (nameInput.value || 'R').slice(0, 1).toUpperCase();
+  const sfx = new SpatialAudio();
+  const SFX = {
+    click: 'Audio/Mono/01_ui_neon_glass_click_mono_source_48k_24bit.wav',
+    whoosh: 'Audio/Mono/02_menu_open_whoosh_mono_source_48k_24bit.wav',
+    blaster: 'Audio/Mono/04_energy_blaster_shot_mono_source_48k_24bit.wav',
+    punch: 'Audio/Mono/05_boxing_glove_punch_neon_spark_mono_source_48k_24bit.wav',
+    burst: 'Audio/Mono/08_ball_burst_cartoon_energy_mono_source_48k_24bit.wav',
+    victory: 'Audio/Mono/11_victory_triumphant_synth_stinger_mono_source_48k_24bit.wav',
+    defeat: 'Audio/Mono/12_defeat_soft_descending_tone_mono_source_48k_24bit.wav',
   };
-  nameInput.addEventListener('input', syncAvatar);
-  syncAvatar();
 
-  const modeLabelStat = document.getElementById('statMode');
+  async function ensureAudio() {
+    try {
+      await sfx.init();
+      for (const [k, url] of Object.entries(SFX)) {
+        if (!sfx.buffers.has(k)) await sfx.load(k, url);
+      }
+    } catch (e) {
+      console.warn('audio', e);
+    }
+  }
+
+  function playSfx(name, xMM, zMM) {
+    try { sfx.playMM(name, xMM || 0, zMM || 0); } catch (_) {}
+  }
+
+  const game = new ArenaGame(canvas);
+  game.onEnd = (won) => {
+    playSfx(won ? 'victory' : 'defeat');
+    setTimeout(showHome, 800);
+  };
+  // Hook action sounds inside game if available
+  const _action = game.action.bind(game);
+  game.action = function () {
+    _action();
+    if (mode === 'box') playSfx('punch', 0, -200);
+    else playSfx('blaster', 50, -350);
+  };
+
   document.querySelectorAll('.mode').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
+      await ensureAudio();
+      playSfx('click');
+      mode = btn.dataset.mode || 'box';
       document.querySelectorAll('.mode').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      mode = btn.dataset.mode;
-      modeLabelStat.textContent = btn.textContent.replace(/[^A-Za-zÄÖÜäöüß]+/g, '').slice(0, 8) || mode;
+      modeLabel.textContent = btn.textContent.trim();
     });
   });
 
   const client = new CrossPlayClient();
-  const status = document.getElementById('status');
-  const connInfo = document.getElementById('connInfo');
   client.onStatus = (s, detail) => {
     if (s === 'open') {
       status.textContent = 'Online';
@@ -46,37 +76,30 @@
       status.textContent = 'Lokal';
     }
   };
-  document.getElementById('btnConnect').addEventListener('click', () => {
+
+  document.getElementById('btnConnect').addEventListener('click', async () => {
+    await ensureAudio();
+    playSfx('whoosh');
     client.connect(document.getElementById('server').value.trim());
-    connInfo.textContent = 'verbindet…';
   });
 
-  const home = document.getElementById('home');
-  const gameSec = document.getElementById('game');
-  const canvas = document.getElementById('arena');
-  const game = new ArenaGame(canvas);
-
   function showGame() {
+    ensureAudio().then(() => playSfx('whoosh'));
     home.classList.add('hidden');
-    gameSec.classList.remove('hidden');
-    document.getElementById('modeLabel').textContent = mode;
-    requestAnimationFrame(() => {
-      game.start(mode);
-      if (client.connected) client.join(mode);
-    });
+    gameEl.classList.remove('hidden');
+    game.start(mode);
   }
   function showHome() {
     game.stop();
-    gameSec.classList.add('hidden');
+    gameEl.classList.add('hidden');
     home.classList.remove('hidden');
   }
-  game.onEnd = () => {
-    setBuckets(buckets + 5);
-    setTimeout(showHome, 500);
-  };
 
   document.getElementById('btnPlay').addEventListener('click', showGame);
-  document.getElementById('btnExit').addEventListener('click', showHome);
+  document.getElementById('btnExit').addEventListener('click', () => {
+    playSfx('click');
+    showHome();
+  });
   document.getElementById('btnAction').addEventListener('click', () => {
     game.action();
     if (client.connected) client.input(game.turn, game.throttle, mode === 'box' ? 'shove' : 'fire');

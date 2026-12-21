@@ -1,14 +1,16 @@
-/** WebAudio spatial panner — works on desktop, mobile, Quest browser. */
-export class SpatialAudio {
+/** WebAudio spatial panner — mono sources, works desktop/mobile/Quest browser. */
+class SpatialAudio {
   constructor() {
     this.ctx = null;
     this.listener = null;
     this.buffers = new Map();
-    this.metersPerPixel = 0.001;
   }
 
   async init() {
-    if (this.ctx) return;
+    if (this.ctx) {
+      if (this.ctx.state === 'suspended') await this.ctx.resume();
+      return;
+    }
     this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     this.listener = this.ctx.listener;
     if (this.listener.positionX) {
@@ -16,19 +18,21 @@ export class SpatialAudio {
       this.listener.positionY.value = 0;
       this.listener.positionZ.value = 0;
     }
+    if (this.ctx.state === 'suspended') await this.ctx.resume();
   }
 
   async load(name, url) {
     await this.init();
     const res = await fetch(url);
+    if (!res.ok) throw new Error('load ' + url);
     const arr = await res.arrayBuffer();
     const buf = await this.ctx.decodeAudioData(arr);
     this.buffers.set(name, buf);
   }
 
-  /** xMM, zMM relative to listener */
   playMM(name, xMM = 0, zMM = 0, yMM = 0, volume = 1) {
     if (!this.ctx || !this.buffers.has(name)) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
     const src = this.ctx.createBufferSource();
     src.buffer = this.buffers.get(name);
     const panner = this.ctx.createPanner();
@@ -52,10 +56,6 @@ export class SpatialAudio {
     gain.connect(this.ctx.destination);
     src.start();
   }
-
-  playAtArena(name, worldX, worldY, listenerX, listenerY) {
-    const xMM = (worldX - listenerX);
-    const zMM = -(worldY - listenerY);
-    this.playMM(name, xMM, zMM);
-  }
 }
+
+window.SpatialAudio = SpatialAudio;
