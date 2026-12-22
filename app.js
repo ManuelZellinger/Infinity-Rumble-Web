@@ -9,8 +9,7 @@
   const connInfo = document.getElementById('connInfo');
 
   let mode = 'box';
-  const pid = 'web-' + Math.random().toString(36).slice(2, 10);
-  const buckets = 0;
+  const pid = 'p-' + Math.random().toString(36).slice(2, 10);
 
   const sfx = new SpatialAudio();
   const SFX = {
@@ -18,7 +17,6 @@
     whoosh: 'Audio/Mono/02_menu_open_whoosh_mono_source_48k_24bit.wav',
     blaster: 'Audio/Mono/04_energy_blaster_shot_mono_source_48k_24bit.wav',
     punch: 'Audio/Mono/05_boxing_glove_punch_neon_spark_mono_source_48k_24bit.wav',
-    burst: 'Audio/Mono/08_ball_burst_cartoon_energy_mono_source_48k_24bit.wav',
     victory: 'Audio/Mono/11_victory_triumphant_synth_stinger_mono_source_48k_24bit.wav',
     defeat: 'Audio/Mono/12_defeat_soft_descending_tone_mono_source_48k_24bit.wav',
   };
@@ -29,26 +27,21 @@
       for (const [k, url] of Object.entries(SFX)) {
         if (!sfx.buffers.has(k)) await sfx.load(k, url);
       }
-    } catch (e) {
-      console.warn('audio', e);
-    }
+    } catch (_) {}
   }
-
-  function playSfx(name, xMM, zMM) {
-    try { sfx.playMM(name, xMM || 0, zMM || 0); } catch (_) {}
+  function playSfx(name) {
+    try { sfx.playMM(name, 0, 0); } catch (_) {}
   }
 
   const game = new ArenaGame(canvas);
-  game.onEnd = (won) => {
-    playSfx(won ? 'victory' : 'defeat');
-    setTimeout(showHome, 800);
+  game.onEnd = () => {
+    playSfx('victory');
+    setTimeout(showHome, 900);
   };
-  // Hook action sounds inside game if available
   const _action = game.action.bind(game);
   game.action = function () {
     _action();
-    if (mode === 'box') playSfx('punch', 0, -200);
-    else playSfx('blaster', 50, -350);
+    playSfx(mode === 'box' ? 'punch' : 'blaster');
   };
 
   document.querySelectorAll('.mode').forEach((btn) => {
@@ -66,13 +59,13 @@
   client.onStatus = (s, detail) => {
     if (s === 'open') {
       status.textContent = 'Online';
-      connInfo.textContent = 'verbunden';
-      client.hello(pid, nameInput.value || 'WebPlayer', buckets);
+      connInfo.textContent = 'Verbunden';
+      client.hello(pid, nameInput.value || 'Player', 0);
     } else if (s === 'close') {
       status.textContent = 'Lokal';
-      connInfo.textContent = 'offline';
+      connInfo.textContent = 'Bereit zum lokalen Spiel';
     } else if (s === 'error') {
-      connInfo.textContent = detail || 'Fehler';
+      connInfo.textContent = 'Keine Verbindung – lokal spielen möglich';
       status.textContent = 'Lokal';
     }
   };
@@ -80,7 +73,12 @@
   document.getElementById('btnConnect').addEventListener('click', async () => {
     await ensureAudio();
     playSfx('whoosh');
-    client.connect(document.getElementById('server').value.trim());
+    const url = document.getElementById('server').value.trim();
+    if (!url) {
+      connInfo.textContent = 'Server-Adresse eingeben oder lokal spielen';
+      return;
+    }
+    client.connect(url);
   });
 
   function showGame() {
