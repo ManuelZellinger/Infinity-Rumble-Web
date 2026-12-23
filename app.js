@@ -6,6 +6,7 @@
   const modeLabel = document.getElementById('modeLabel');
 
   let mode = 'box';
+  let teamSize = 3; // 3v3 default → 1 human + 2 bots vs 3 bots
 
   const sfx = new SpatialAudio();
   const SFX = {
@@ -54,8 +55,9 @@
     ensureAudio().then(() => playSfx('whoosh'));
     home.classList.add('hidden');
     gameEl.classList.remove('hidden');
-    // Always fill with bots so a match is playable alone
-    game.start(mode, { bots: 3 });
+    // Fill teams: e.g. 3v3 → you + 2 bots vs 3 enemy bots
+    game.start(mode, { teamSize });
+    game.resize();
   }
   function showHome() {
     game.stop();
@@ -74,7 +76,7 @@
   const knob = document.getElementById('knob');
   let dragging = false;
   function setKnob(dx, dy) {
-    const max = 32;
+    const max = 36;
     const len = Math.hypot(dx, dy) || 1;
     const c = Math.min(1, max / len);
     const x = dx * c, y = dy * c;
@@ -98,5 +100,9 @@
   });
   stick.addEventListener('pointerup', () => { dragging = false; resetKnob(); });
   stick.addEventListener('pointercancel', () => { dragging = false; resetKnob(); });
-  window.addEventListener('resize', () => game.resize());
+
+  window.addEventListener('resize', () => {
+    game.resize();
+  });
+  window.addEventListener('orientationchange', () => setTimeout(() => game.resize(), 100));
 })();
