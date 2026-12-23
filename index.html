@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="description" content="Infinity Rumble — Neon Arena" />
   <title>Infinity Rumble</title>
   <link rel="stylesheet" href="styles.css" />
@@ -20,26 +20,45 @@
 
     <div class="glass panel">
       <label>Dein Name
-        <input id="name" type="text" maxlength="16" value="Player" autocomplete="username" />
+        <input id="name" type="text" maxlength="32" value="Spieler" autocomplete="username" />
       </label>
-    </div>
 
-    <div class="modes">
-      <button type="button" class="mode active" data-mode="box">Box</button>
-      <button type="button" class="mode" data-mode="block">Schießen</button>
-      <button type="button" class="mode" data-mode="colorFight">Farbe</button>
+      <p class="field-label">Spielmodus</p>
+      <div class="modes">
+        <button type="button" class="mode active" data-mode="box">Box</button>
+        <button type="button" class="mode" data-mode="block">Schießen</button>
+        <button type="button" class="mode" data-mode="colorFight">Farbe</button>
+      </div>
+
+      <p class="field-label">Teams</p>
+      <div class="teams" id="teamPick">
+        <button type="button" class="team-btn" data-size="1">1 vs 1</button>
+        <button type="button" class="team-btn" data-size="2">2 vs 2</button>
+        <button type="button" class="team-btn active" data-size="3">3 vs 3</button>
+        <button type="button" class="team-btn" data-size="4">4 vs 4</button>
+        <button type="button" class="team-btn" data-size="5">5 vs 5</button>
+      </div>
+      <p class="hint">Offene Plätze werden mit Bots gefüllt.</p>
+
+      <p class="field-label">Kamera</p>
+      <div class="cams" id="camPick">
+        <button type="button" class="cam-btn active" data-cam="chase">Hinten / oben</button>
+        <button type="button" class="cam-btn" data-cam="fp">Aus der Kugel</button>
+      </div>
     </div>
 
     <button type="button" id="btnPlay" class="btn primary">Spielen</button>
-    <p id="status">Bots füllen offene Plätze</p>
+    <p id="status">Tastatur: WASD / Pfeile · Leertaste = Aktion</p>
   </div>
 
   <div id="game" class="screen hidden">
     <canvas id="arena"></canvas>
     <div id="hud" class="glass">
       <span id="modeLabel">Box</span>
+      <span id="teamLabel">3 vs 3</span>
       <button type="button" id="btnExit" class="btn small">Menü</button>
     </div>
+    <div id="countdown" class="countdown hidden">3</div>
     <div id="stick"><div id="knob"></div></div>
     <button type="button" id="btnAction" class="btn action" aria-label="Aktion">⚡</button>
   </div>
