@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="description" content="Infinity Rumble — Neon Arena Multiplayer" />
+  <meta name="description" content="Infinity Rumble — Neon Arena" />
   <title>Infinity Rumble</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -22,11 +22,6 @@
       <label>Dein Name
         <input id="name" type="text" maxlength="16" value="Player" autocomplete="username" />
       </label>
-      <label class="optional">Online-Server (optional)
-        <input id="server" type="text" placeholder="ws://dein-server:8765" value="" />
-      </label>
-      <button type="button" id="btnConnect" class="btn">Online verbinden</button>
-      <p id="connInfo" class="muted">Bereit zum lokalen Spiel</p>
     </div>
 
     <div class="modes">
@@ -36,7 +31,7 @@
     </div>
 
     <button type="button" id="btnPlay" class="btn primary">Spielen</button>
-    <p id="status">Lokal</p>
+    <p id="status">Bots füllen offene Plätze</p>
   </div>
 
   <div id="game" class="screen hidden">
@@ -50,7 +45,6 @@
   </div>
 
   <script src="spatial-audio.js"></script>
-  <script src="crossplay.js"></script>
   <script src="game.js"></script>
   <script src="preview.js"></script>
   <script src="app.js"></script>

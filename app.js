@@ -1,15 +1,11 @@
-/* global ArenaGame, CrossPlayClient, SpatialAudio */
+/* global ArenaGame, SpatialAudio */
 (function () {
   const home = document.getElementById('home');
   const gameEl = document.getElementById('game');
   const canvas = document.getElementById('arena');
-  const nameInput = document.getElementById('name');
   const modeLabel = document.getElementById('modeLabel');
-  const status = document.getElementById('status');
-  const connInfo = document.getElementById('connInfo');
 
   let mode = 'box';
-  const pid = 'p-' + Math.random().toString(36).slice(2, 10);
 
   const sfx = new SpatialAudio();
   const SFX = {
@@ -18,7 +14,6 @@
     blaster: 'Audio/Mono/04_energy_blaster_shot_mono_source_48k_24bit.wav',
     punch: 'Audio/Mono/05_boxing_glove_punch_neon_spark_mono_source_48k_24bit.wav',
     victory: 'Audio/Mono/11_victory_triumphant_synth_stinger_mono_source_48k_24bit.wav',
-    defeat: 'Audio/Mono/12_defeat_soft_descending_tone_mono_source_48k_24bit.wav',
   };
 
   async function ensureAudio() {
@@ -55,37 +50,12 @@
     });
   });
 
-  const client = new CrossPlayClient();
-  client.onStatus = (s, detail) => {
-    if (s === 'open') {
-      status.textContent = 'Online';
-      connInfo.textContent = 'Verbunden';
-      client.hello(pid, nameInput.value || 'Player', 0);
-    } else if (s === 'close') {
-      status.textContent = 'Lokal';
-      connInfo.textContent = 'Bereit zum lokalen Spiel';
-    } else if (s === 'error') {
-      connInfo.textContent = 'Keine Verbindung – lokal spielen möglich';
-      status.textContent = 'Lokal';
-    }
-  };
-
-  document.getElementById('btnConnect').addEventListener('click', async () => {
-    await ensureAudio();
-    playSfx('whoosh');
-    const url = document.getElementById('server').value.trim();
-    if (!url) {
-      connInfo.textContent = 'Server-Adresse eingeben oder lokal spielen';
-      return;
-    }
-    client.connect(url);
-  });
-
   function showGame() {
     ensureAudio().then(() => playSfx('whoosh'));
     home.classList.add('hidden');
     gameEl.classList.remove('hidden');
-    game.start(mode);
+    // Always fill with bots so a match is playable alone
+    game.start(mode, { bots: 3 });
   }
   function showHome() {
     game.stop();
@@ -98,10 +68,7 @@
     playSfx('click');
     showHome();
   });
-  document.getElementById('btnAction').addEventListener('click', () => {
-    game.action();
-    if (client.connected) client.input(game.turn, game.throttle, mode === 'box' ? 'shove' : 'fire');
-  });
+  document.getElementById('btnAction').addEventListener('click', () => game.action());
 
   const stick = document.getElementById('stick');
   const knob = document.getElementById('knob');
@@ -113,7 +80,6 @@
     const x = dx * c, y = dy * c;
     knob.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
     game.setInput(x / max, -y / max);
-    if (client.connected) client.input(x / max, -y / max, 'none');
   }
   function resetKnob() {
     knob.style.transform = 'translate(-50%, -50%)';
